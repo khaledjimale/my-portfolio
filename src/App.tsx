@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import logo from './assets/khaledjimale_logos.png'
 import profileImg from './assets/my-images/khaledjimale.jpg'
@@ -7,6 +7,14 @@ import bileWorkshopImg from './assets/my-images/Bile_Initiative.jpg'
 import bileTrainingImg from './assets/my-images/Bile_initiative_01.jpg'
 import bileLaunchImg from './assets/my-images/Daahfurka_Mashruuc_bile.jpg'
 import bileCertificate from './assets/certificates/bile-software-development-2026.pdf'
+import ogaalLogo from './assets/Ogaal_Solutions_Internship/Ogaal_logo.jpg'
+const ogaalPhotos = Object.entries(
+  import.meta.glob<string>('./assets/Ogaal_Solutions_Internship/[1-7].jpg', {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  }),
+).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
 import './App.css'
 import { ThreeDPhotoCarousel } from './components/ui/3d-carousel'
 
@@ -207,6 +215,29 @@ function App() {
   const reduceMotion = useReducedMotion()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
+
+  useEffect(() => {
+    if (!lightbox) return
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setLightbox(null)
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [lightbox])
+
+  const openPhoto = (src: string, alt: string) => setLightbox({ src, alt })
+  const openPhotoOnKey = (event: ReactKeyboardEvent<HTMLImageElement>, src: string, alt: string) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      openPhoto(src, alt)
+    }
+  }
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 900px)')
@@ -450,15 +481,15 @@ function App() {
               <p className="section__label">Professional Growth</p>
               <h2 className="section__title">Continuous Learning & Community.</h2>
               <p className="section__copy">
-                Actively engaging in tech workshops, career development forums, and industry certifications to stay ahead in modern software engineering.
+                Building practical experience through technology training, career development, and my new internship.
               </p>
             </motion.div>
 
             <motion.article className="spotlight-card bile-training" {...motionProps}>
               <div className="bile-training__gallery" aria-label="Bile Initiative training photos">
-                <img src={bileLaunchImg} alt="Participants at the Bile Initiative 2026 launch" width="2048" height="1365" loading="lazy" />
-                <img src={bileWorkshopImg} alt="Attendees listening during a Bile Initiative workshop" width="1080" height="719" loading="lazy" />
-                <img src={bileTrainingImg} alt="Participants taking part in a Bile Initiative training session" width="1080" height="719" loading="lazy" />
+                <img src={bileLaunchImg} alt="Participants at the Bile Initiative 2026 launch" width="2048" height="1365" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} onKeyDown={(event) => openPhotoOnKey(event, bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} />
+                <img src={bileWorkshopImg} alt="Attendees listening during a Bile Initiative workshop" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} onKeyDown={(event) => openPhotoOnKey(event, bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} />
+                <img src={bileTrainingImg} alt="Participants taking part in a Bile Initiative training session" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} onKeyDown={(event) => openPhotoOnKey(event, bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} />
               </div>
               <div className="spotlight-card__content">
                 <span className="spotlight-card__badge">Software Development Training</span>
@@ -474,6 +505,34 @@ function App() {
                     Download PDF <span aria-hidden="true">↓</span>
                   </a>
                 </div>
+              </div>
+            </motion.article>
+
+            <motion.article className="spotlight-card ogaal-internship" {...motionProps}>
+              <div className="ogaal-internship__visual">
+                <div className="ogaal-internship__gallery" aria-label="Ogaal Solutions Graduate Program Cohort One launch photos">
+                  {ogaalPhotos.map(([path, src], index) => (
+                    <img key={path} src={src} alt={`Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`} loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} onKeyDown={(event) => openPhotoOnKey(event, src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} />
+                  ))}
+                </div>
+              </div>
+              <div className="spotlight-card__content">
+                <span className="spotlight-card__badge">Software &amp; Finance Internship</span>
+                <div className="ogaal-internship__heading">
+                  <img className="ogaal-internship__logo" src={ogaalLogo} alt="" loading="lazy" />
+                  <h3 className="spotlight-card__title">Ogaal Solutions</h3>
+                </div>
+                <p className="bile-training__dates"><time dateTime="2026-11">November 2026</time> – Present</p>
+                <p className="spotlight-card__desc">
+                  I began my internship at Ogaal Solutions in November 2026, joining its Graduate Program – Cohort One. I’m looking forward to growing my knowledge, developing professional skills, and gaining hands-on work experience.
+                </p>
+                <p className="spotlight-card__desc bile-training__context" lang="so">
+                  Waxaan ku faraxsanahay inaan ka mid noqdo jiilka cusub ee xirfadlayaasha. Barnaamijkani wuxuu fursad noo siinayaa inaan kobcinno aqoonteenna, horumarino xirfadaheenna, kuna kasbanno waayo-aragnimo shaqo.
+                </p>
+                <p className="ogaal-internship__motto">Empowering Graduates. Building Future Professionals.</p>
+                <a className="project-card__link" href="https://ogaalsolutions.com/" target="_blank" rel="noreferrer">
+                  Visit Ogaal Solutions <span aria-hidden="true">↗</span>
+                </a>
               </div>
             </motion.article>
 
@@ -494,6 +553,10 @@ function App() {
                   src={seminarImg}
                   alt="Certification Pathways for Market Readiness Seminar"
                   className="spotlight-card__image"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openPhoto(seminarImg, 'Certification Pathways for Market Readiness Seminar')}
+                  onKeyDown={(event) => openPhotoOnKey(event, seminarImg, 'Certification Pathways for Market Readiness Seminar')}
                 />
               </div>
               <div className="spotlight-card__content">
@@ -644,6 +707,31 @@ function App() {
             </div>
           </motion.div>
         </section>
+
+        <AnimatePresence>
+          {lightbox && (
+            <motion.div
+              className="photo-lightbox"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Expanded photo"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={(event) => { if (event.target === event.currentTarget) setLightbox(null) }}
+            >
+              <button className="photo-lightbox__close" type="button" aria-label="Close expanded photo" onClick={() => setLightbox(null)}>×</button>
+              <motion.img
+                src={lightbox.src}
+                alt={lightbox.alt}
+                className="photo-lightbox__image"
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.96, opacity: 0 }}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Footer */}
