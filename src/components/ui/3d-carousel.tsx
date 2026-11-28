@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion'
 import './3d-carousel.css'
 
-type Photo = { src: string; alt: string }
+type Photo = { src: string; preview?: string; alt: string }
 
 export function ThreeDPhotoCarousel({ photos }: { photos: Photo[] }) {
   const [position, setPosition] = useState(0)
@@ -101,7 +101,7 @@ export function ThreeDPhotoCarousel({ photos }: { photos: Photo[] }) {
                 setActive(index)
               }}
             >
-              <img src={photo.src} alt={photo.alt} loading="lazy" draggable={false} />
+              <img src={photo.preview ?? photo.src} alt={photo.alt} loading="lazy" decoding="async" draggable={false} />
             </button>
           ))}
         </motion.div>

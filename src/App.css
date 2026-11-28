@@ -260,6 +260,35 @@
   overflow-y: auto;
 }
 
+dialog.mobile-menu, dialog.photo-lightbox {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  color: var(--ink);
+}
+
+.skip-link {
+  position: fixed;
+  top: .5rem;
+  left: .5rem;
+  z-index: 110;
+  padding: .65rem 1rem;
+  border-radius: .5rem;
+  background: var(--bg);
+  color: var(--ink);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+#top {
+  scroll-margin-top: 5rem;
+}
+
 .mobile-menu__header {
   display: flex;
   align-items: center;
@@ -545,7 +574,7 @@
 
 .hero__name-accent {
   display: block;
-  background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 40%, var(--purple) 90%);
+  background: linear-gradient(115deg, var(--cyan), var(--purple));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.25));
@@ -1758,6 +1787,9 @@
 }
 
 /* Training gallery and responsive content safeguards. */
+@media (min-width: 1100px) {
+  .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .experience .spotlight-card { margin-top: 2.5rem; }
 .bile-training__gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; align-content: center; }
 .bile-training__gallery img { width: 100%; height: auto; border-radius: 0.65rem; border: 1px solid var(--line-highlight); }

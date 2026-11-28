@@ -1,5 +1,5 @@
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import logo from './assets/khaledjimale_logos.png'
 import profileImg from './assets/my-images/khaledjimale.jpg'
 import seminarImg from './assets/my-images/seminar.jpg'
@@ -15,8 +15,15 @@ const ogaalPhotos = Object.entries(
     import: 'default',
   }),
 ).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+import { Modal } from './components/ui/Modal'
 import './App.css'
 import { ThreeDPhotoCarousel } from './components/ui/3d-carousel'
+
+const portraitPreviews = import.meta.glob<string>('./assets/graduation_images/previews/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
 
 const graduationPhotos = Object.entries(
   import.meta.glob<string>('./assets/graduation_images/*.{png,jpg,jpeg}', {
@@ -27,7 +34,11 @@ const graduationPhotos = Object.entries(
 ).filter(([path]) => !path.endsWith('/ChatGPT Image Sep 18, 2026, 03_01_21 PM (1).png')).sort(([a], [b]) => {
   const originalFirst = Number(b.includes('KHAALID-')) - Number(a.includes('KHAALID-'))
   return originalFirst || a.localeCompare(b, undefined, { numeric: true })
-})
+}).map(([path, src], index) => ({
+  src,
+  preview: portraitPreviews[path.replace('/graduation_images/', '/graduation_images/previews/') + '.jpg'],
+  alt: `Khalid Jimale, Class of 2026 — portrait ${index + 1}`,
+}))
 
 const profile = {
   name: 'Khalid Abdulkadir Jimale',
@@ -35,9 +46,9 @@ const profile = {
   phone: '+252612334705',
   phoneHref: '+252612334705',
   location: 'Mogadishu, Somalia',
-  role: 'Computer Science Student & Software Developer',
+  role: 'Software Developer',
   summary:
-    'I craft modern, high-performance web applications with Java, React, TypeScript, and Node.js. Dedicated to clean architecture, interactive user experiences, and continuous learning.',
+    'I build web applications in Mogadishu, Somalia. My recent work includes a property recovery platform and an online learning app for students.',
 }
 
 const skills = [
@@ -57,7 +68,7 @@ const skills = [
 
 const projects = [
   {
-    title: 'Smart Property Registration & Recovery system',
+    title: 'Smart Property Registration & Recovery System',
     tag: 'Full-Stack Platform',
     description:
       'A property registration and recovery platform that helps owners register belongings, transfer ownership, and report lost or stolen items, with dedicated workflows for shopkeepers and police.',
@@ -69,7 +80,7 @@ const projects = [
     title: 'Benadir App for Online Learning',
     tag: 'EdTech Platform',
     description:
-      'A comprehensive online learning platform built to help students access courses, track academic progress, and study seamlessly from anywhere.',
+      'Students can access courses and track their academic progress in one place.',
     stack: ['React', 'Node.js', 'Express', 'Tailwind'],
     href: null as string | null,
     cta: null as string | null,
@@ -78,7 +89,7 @@ const projects = [
     title: 'Wargeyska Media & News Platform',
     tag: 'Live Web App',
     description:
-      'A real-world online publication and media platform serving readers daily. Optimized for speed, mobile readability, and content delivery.',
+      'A WordPress news publication designed for readers catching up on stories on their phones.',
     stack: ['WordPress', 'CMS', 'Responsive Design', 'SEO'],
     href: 'https://wargeyska.net/',
     cta: 'Visit Live Website',
@@ -86,9 +97,9 @@ const projects = [
 ]
 
 const navLinks = [
+  { label: 'Projects', subtitle: 'Selected applications and websites', href: '#work' },
   { label: 'About', subtitle: 'Who I am & core skills', href: '#about' },
   { label: 'Experience', subtitle: 'Seminars & professional growth', href: '#experience' },
-  { label: 'Work', subtitle: 'Featured projects & web apps', href: '#work' },
   { label: 'Contact', subtitle: 'Get in touch & direct line', href: '#contact' },
 ]
 
@@ -177,10 +188,11 @@ function useTheme() {
 
 function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
   return (
-    <div className="theme-toggle" role="radiogroup" aria-label="Theme mode">
+    <div className="theme-toggle" role="group" aria-label="Theme mode">
       <button
         type="button"
         className={`theme-toggle__btn ${theme === 'light' ? 'theme-toggle__btn--active' : ''}`}
+        aria-pressed={theme === 'light'}
         onClick={() => setTheme('light')}
         title="Light Mode"
         aria-label="Light mode"
@@ -190,6 +202,7 @@ function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
       <button
         type="button"
         className={`theme-toggle__btn ${theme === 'dark' ? 'theme-toggle__btn--active' : ''}`}
+        aria-pressed={theme === 'dark'}
         onClick={() => setTheme('dark')}
         title="Dark Mode"
         aria-label="Dark mode"
@@ -199,6 +212,7 @@ function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
       <button
         type="button"
         className={`theme-toggle__btn ${theme === 'system' ? 'theme-toggle__btn--active' : ''}`}
+        aria-pressed={theme === 'system'}
         onClick={() => setTheme('system')}
         title="System Preference"
         aria-label="System preference"
@@ -217,20 +231,6 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null)
 
-  useEffect(() => {
-    if (!lightbox) return
-    const previousOverflow = document.body.style.overflow
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLightbox(null)
-    }
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', closeOnEscape)
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener('keydown', closeOnEscape)
-    }
-  }, [lightbox])
-
   const openPhoto = (src: string, alt: string) => setLightbox({ src, alt })
   const openPhotoOnKey = (event: ReactKeyboardEvent<HTMLImageElement>, src: string, alt: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -242,12 +242,9 @@ function App() {
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 900px)')
     const closeOnDesktop = () => { if (desktop.matches) setMenuOpen(false) }
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false) }
     desktop.addEventListener('change', closeOnDesktop)
-    window.addEventListener('keydown', closeOnEscape)
     return () => {
       desktop.removeEventListener('change', closeOnDesktop)
-      window.removeEventListener('keydown', closeOnEscape)
     }
   }, [])
 
@@ -257,13 +254,6 @@ function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [menuOpen])
 
   const motionProps = reduceMotion
     ? {}
@@ -277,6 +267,7 @@ function App() {
 
   return (
     <div className="page">
+      <a className="skip-link" href="#top">Skip to content</a>
       {/* Dynamic Background Atmosphere with Noise Texture Dots */}
       <div className="atmosphere" aria-hidden="true">
         <div className="atmosphere__glow atmosphere__glow--a" />
@@ -315,17 +306,8 @@ function App() {
       </header>
 
       {/* Mobile & Tablet Navigation Drawer */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            className="mobile-menu"
-            role="dialog"
-            aria-label="Mobile navigation"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          >
+      {menuOpen && (
+          <Modal className="mobile-menu" label="Mobile navigation" onDismiss={() => setMenuOpen(false)}>
             <div className="mobile-menu__header">
               <div className="mobile-menu__brand">
                 <img src={logo} alt="Khaled Jimale Logo" className="mobile-menu__logo" />
@@ -341,26 +323,24 @@ function App() {
             </div>
 
             <nav className="mobile-menu__nav" aria-label="Mobile links">
-              {navLinks.map((link, idx) => (
+              {navLinks.map((link) => (
                 <a
                   key={link.href}
                   className="mobile-menu__link"
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                 >
-                  <span className="mobile-menu__link-num">0{idx + 1}</span>
                   <div className="mobile-menu__link-text">
                     <span className="mobile-menu__link-title">{link.label}</span>
                     <span className="mobile-menu__link-sub">{link.subtitle}</span>
                   </div>
-                  <span className="mobile-menu__link-arrow">→</span>
                 </a>
               ))}
             </nav>
 
             <div className="mobile-menu__footer">
               <div className="mobile-menu__theme-wrap">
-                <span className="mobile-menu__theme-label">Theme Preference:</span>
+                <span className="mobile-menu__theme-label">Theme</span>
                 <ThemeToggle theme={theme} setTheme={setTheme} />
               </div>
               <a
@@ -376,11 +356,10 @@ function App() {
                 <span>📧 {profile.email}</span>
               </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </Modal>
+      )}
 
-      <main id="top">
+      <main id="top" tabIndex={-1}>
         {/* Hero Section */}
         <section className="hero">
           <motion.div
@@ -458,150 +437,10 @@ function App() {
           </motion.div>
         </section>
 
-        {/* About Section */}
-        <section id="about" className="section about">
-          <motion.div className="section__inner" {...motionProps}>
-            <p className="section__label">About Me</p>
-            <h2 className="section__title">Building software with precision & passion.</h2>
-            <p className="section__copy">
-              Based in Mogadishu, Somalia, I am a Computer Science student dedicated to creating impactful digital solutions. I combine strong foundational technical knowledge in Java and web technologies with modern React frameworks to deliver intuitive, high-performance applications.
-            </p>
-            <ul className="skills" aria-label="Skills & Technologies">
-              {skills.map((skill) => (
-                <li key={skill}>{skill}</li>
-              ))}
-            </ul>
-          </motion.div>
-        </section>
-
-        {/* Experience & Seminar Spotlight */}
-        <section id="experience" className="section experience">
-          <div className="section__inner">
-            <motion.div {...motionProps}>
-              <p className="section__label">Professional Growth</p>
-              <h2 className="section__title">Continuous Learning & Community.</h2>
-              <p className="section__copy">
-                Building practical experience through technology training, career development, and my new internship.
-              </p>
-            </motion.div>
-
-            <motion.article className="spotlight-card bile-training" {...motionProps}>
-              <div className="bile-training__gallery" aria-label="Bile Initiative training photos">
-                <img src={bileLaunchImg} alt="Participants at the Bile Initiative 2026 launch" width="2048" height="1365" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} onKeyDown={(event) => openPhotoOnKey(event, bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} />
-                <img src={bileWorkshopImg} alt="Attendees listening during a Bile Initiative workshop" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} onKeyDown={(event) => openPhotoOnKey(event, bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} />
-                <img src={bileTrainingImg} alt="Participants taking part in a Bile Initiative training session" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} onKeyDown={(event) => openPhotoOnKey(event, bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} />
-              </div>
-              <div className="spotlight-card__content">
-                <span className="spotlight-card__badge">Software Development Training</span>
-                <h3 className="spotlight-card__title">Bile Initiative 2026</h3>
-                <p className="bile-training__dates"><time dateTime="2026-08-20">20 August 2026</time> – <time dateTime="2026-09-03">3 September 2026</time></p>
-                <p className="spotlight-card__desc">Completed the Software Development track, gaining practical experience through real-life projects and receiving a certificate of participation.</p>
-                <p className="spotlight-card__desc bile-training__context">The programme trained 150 university students across Software Development, Software Analysis, Artificial Intelligence, and Cloud Computing.</p>
-                <div className="bile-training__certificate">
-                  <a className="btn btn--primary" href={bileCertificate} target="_blank" rel="noreferrer">
-                    View Certificate <span aria-hidden="true">↗</span>
-                  </a>
-                  <a className="project-card__link" href={bileCertificate} download="Khalid-Jimale-Bile-Software-Development-2026.pdf">
-                    Download PDF <span aria-hidden="true">↓</span>
-                  </a>
-                </div>
-              </div>
-            </motion.article>
-
-            <motion.article className="spotlight-card ogaal-internship" {...motionProps}>
-              <div className="ogaal-internship__visual">
-                <div className="ogaal-internship__gallery" aria-label="Ogaal Solutions Graduate Program Cohort One launch photos">
-                  {ogaalPhotos.map(([path, src], index) => (
-                    <img key={path} src={src} alt={`Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`} loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} onKeyDown={(event) => openPhotoOnKey(event, src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} />
-                  ))}
-                </div>
-              </div>
-              <div className="spotlight-card__content">
-                <span className="spotlight-card__badge">Software &amp; Finance Internship</span>
-                <div className="ogaal-internship__heading">
-                  <img className="ogaal-internship__logo" src={ogaalLogo} alt="" loading="lazy" />
-                  <h3 className="spotlight-card__title">Ogaal Solutions</h3>
-                </div>
-                <p className="bile-training__dates"><time dateTime="2026-11">November 2026</time> – Present</p>
-                <p className="spotlight-card__desc">
-                  I began my internship at Ogaal Solutions in November 2026, joining its Graduate Program – Cohort One. I’m looking forward to growing my knowledge, developing professional skills, and gaining hands-on work experience.
-                </p>
-                <p className="spotlight-card__desc bile-training__context" lang="so">
-                  Waxaan ku faraxsanahay inaan ka mid noqdo jiilka cusub ee xirfadlayaasha. Barnaamijkani wuxuu fursad noo siinayaa inaan kobcinno aqoonteenna, horumarino xirfadaheenna, kuna kasbanno waayo-aragnimo shaqo.
-                </p>
-                <p className="ogaal-internship__motto">Empowering Graduates. Building Future Professionals.</p>
-                <a className="project-card__link" href="https://ogaalsolutions.com/" target="_blank" rel="noreferrer">
-                  Visit Ogaal Solutions <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </motion.article>
-
-            <motion.div
-              className="spotlight-card"
-              {...(reduceMotion
-                ? {}
-                : {
-                    initial: 'hidden',
-                    whileInView: 'show',
-                    viewport: { once: true, amount: 0.3 },
-                    variants: fadeUp,
-                    transition: { duration: 0.7, delay: 0.1 },
-                  })}
-            >
-              <div className="spotlight-card__image-wrap">
-                <img
-                  src={seminarImg}
-                  alt="Certification Pathways for Market Readiness Seminar"
-                  className="spotlight-card__image"
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => openPhoto(seminarImg, 'Certification Pathways for Market Readiness Seminar')}
-                  onKeyDown={(event) => openPhotoOnKey(event, seminarImg, 'Certification Pathways for Market Readiness Seminar')}
-                />
-              </div>
-              <div className="spotlight-card__content">
-                <span className="spotlight-card__badge">Industry Forum</span>
-                <h3 className="spotlight-card__title">
-                  Certification Pathways for Market Readiness
-                </h3>
-                <p className="spotlight-card__desc">
-                  Participated in specialized professional seminars focused on transforming academic graduation skills into market-ready software engineering standards and tech employability.
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Selected Work Section */}
-        <section id="graduation" className="section graduation" aria-labelledby="graduation-title">
-          <motion.div className="section__inner" {...motionProps}>
-            <div className="graduation__heading">
-              <p className="section__label">A personal milestone</p>
-              <span className="graduation__year">CLASS OF 2026</span>
-            </div>
-            <div className="graduation__layout">
-            <ThreeDPhotoCarousel photos={graduationPhotos.map(([, src], index) => ({ src, alt: `Khalid Jimale, Class of 2026 — portrait ${index + 1}` }))} />
-            <div className="graduation__message">
-              <h2 id="graduation-title" className="section__title">Alhamdulillah,<br /><span>I did it!</span></h2>
-              <p>First and foremost, all praise belongs to Allah (SWT) for making this day possible.</p>
-              <p>To my amazing parents and family, thank you for every prayer, sacrifice, word of encouragement, and moment of support.</p>
-              <p>To my teachers and lecturers, thank you for sharing your knowledge and guiding me throughout this journey.</p>
-              <p>This achievement is not mine alone. It belongs to everyone who believed in me and supported me along the way.</p>
-              <p className="graduation__milestone">A dream achieved. A new journey begins.</p>
-              <p className="graduation__signoff">Alhamdulillah for everything.<span>Khalid Abdulkadir Jimale · Class of 2026</span></p>
-            </div>
-            </div>
-          </motion.div>
-        </section>
-
         <section id="work" className="section work">
           <div className="section__inner">
             <motion.div {...motionProps}>
-              <p className="section__label">Featured Work</p>
-              <h2 className="section__title">Crafted Digital Products.</h2>
-              <p className="section__copy">
-                A selection of platforms built with modern web technologies, focusing on clean interface design, real user utility, and performance.
-              </p>
+              <h2 className="section__title">Selected projects</h2>
             </motion.div>
 
             <div className="project-grid">
@@ -625,7 +464,6 @@ function App() {
                 >
                   <div className="project-card__top">
                     <span className="project-card__tag">{project.tag}</span>
-                    <span className="project-card__index">0{index + 1}</span>
                   </div>
                   <div>
                     <h3 className="project-card__title">{project.title}</h3>
@@ -655,13 +493,150 @@ function App() {
           </div>
         </section>
 
+        {/* About Section */}
+        <section id="about" className="section about">
+          <motion.div className="section__inner" {...motionProps}>
+            <p className="section__label">About Me</p>
+            <h2 className="section__title">From computer science to software development</h2>
+            <p className="section__copy">
+              I graduated in 2026 and joined the software and finance internship at Ogaal Solutions. I work with Java and Python, and use React, TypeScript and Node.js to build web applications.
+            </p>
+            <ul className="skills" aria-label="Skills & Technologies">
+              {skills.map((skill) => (
+                <li key={skill}>{skill}</li>
+              ))}
+            </ul>
+          </motion.div>
+        </section>
+
+        {/* Experience & Seminar Spotlight */}
+        <section id="experience" className="section experience">
+          <div className="section__inner">
+            <motion.div {...motionProps}>
+              <p className="section__label">Professional Growth</p>
+              <h2 className="section__title">Internship and training</h2>
+              <p className="section__copy">
+                Building practical experience through technology training, career development, and my new internship.
+              </p>
+            </motion.div>
+
+            <motion.article className="spotlight-card ogaal-internship" {...motionProps}>
+              <div className="ogaal-internship__visual">
+                <div className="ogaal-internship__gallery" aria-label="Ogaal Solutions Graduate Program Cohort One launch photos">
+                  {ogaalPhotos.map(([path, src], index) => (
+                    <img key={path} src={src} alt={`Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`} loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} onKeyDown={(event) => openPhotoOnKey(event, src, `Ogaal Solutions Graduate Program Cohort One launch, photo ${index + 1}`)} />
+                  ))}
+                </div>
+              </div>
+              <div className="spotlight-card__content">
+                <span className="spotlight-card__badge">Software &amp; Finance Internship</span>
+                <div className="ogaal-internship__heading">
+                  <img className="ogaal-internship__logo" src={ogaalLogo} alt="" loading="lazy" />
+                  <h3 className="spotlight-card__title">Ogaal Solutions</h3>
+                </div>
+                <p className="bile-training__dates"><time dateTime="2026-11">November 2026</time> – Present</p>
+                <p className="spotlight-card__desc">
+                  I began my internship at Ogaal Solutions in November 2026, joining its Graduate Program – Cohort One. I’m looking forward to growing my knowledge, developing professional skills, and gaining hands-on work experience.
+                </p>
+                <p className="spotlight-card__desc bile-training__context" lang="so">
+                  Waxaan ku faraxsanahay inaan ka mid noqdo jiilka cusub ee xirfadlayaasha. Barnaamijkani wuxuu fursad noo siinayaa inaan kobcinno aqoonteenna, horumarino xirfadaheenna, kuna kasbanno waayo-aragnimo shaqo.
+                </p>
+                <p className="ogaal-internship__motto">Empowering Graduates. Building Future Professionals.</p>
+                <a className="project-card__link" href="https://ogaalsolutions.com/" target="_blank" rel="noreferrer">
+                  Visit Ogaal Solutions <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </motion.article>
+
+            <motion.article className="spotlight-card bile-training" {...motionProps}>
+              <div className="bile-training__gallery" aria-label="Bile Initiative training photos">
+                <img src={bileLaunchImg} alt="Participants at the Bile Initiative 2026 launch" width="2048" height="1365" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} onKeyDown={(event) => openPhotoOnKey(event, bileLaunchImg, 'Participants at the Bile Initiative 2026 launch')} />
+                <img src={bileWorkshopImg} alt="Attendees listening during a Bile Initiative workshop" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} onKeyDown={(event) => openPhotoOnKey(event, bileWorkshopImg, 'Attendees listening during a Bile Initiative workshop')} />
+                <img src={bileTrainingImg} alt="Participants taking part in a Bile Initiative training session" width="1080" height="719" loading="lazy" role="button" tabIndex={0} onClick={() => openPhoto(bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} onKeyDown={(event) => openPhotoOnKey(event, bileTrainingImg, 'Participants taking part in a Bile Initiative training session')} />
+              </div>
+              <div className="spotlight-card__content">
+                <span className="spotlight-card__badge">Software Development Training</span>
+                <h3 className="spotlight-card__title">Bile Initiative 2026</h3>
+                <p className="bile-training__dates"><time dateTime="2026-08-20">20 August 2026</time> – <time dateTime="2026-09-03">3 September 2026</time></p>
+                <p className="spotlight-card__desc">Completed the Software Development track, gaining practical experience through real-life projects and receiving a certificate of participation.</p>
+                <p className="spotlight-card__desc bile-training__context">The programme trained 150 university students across Software Development, Software Analysis, Artificial Intelligence, and Cloud Computing.</p>
+                <div className="bile-training__certificate">
+                  <a className="btn btn--primary" href={bileCertificate} target="_blank" rel="noreferrer">
+                    View Certificate <span aria-hidden="true">↗</span>
+                  </a>
+                  <a className="project-card__link" href={bileCertificate} download="Khalid-Jimale-Bile-Software-Development-2026.pdf">
+                    Download PDF <span aria-hidden="true">↓</span>
+                  </a>
+                </div>
+              </div>
+            </motion.article>
+
+            <motion.div
+              className="spotlight-card"
+              {...(reduceMotion
+                ? {}
+                : {
+                    initial: 'hidden',
+                    whileInView: 'show',
+                    viewport: { once: true, amount: 0.3 },
+                    variants: fadeUp,
+                    transition: { duration: 0.7, delay: 0.1 },
+                  })}
+            >
+              <div className="spotlight-card__image-wrap">
+                <img
+                  src={seminarImg}
+                  alt="Certification Pathways for Market Readiness Seminar"
+                  className="spotlight-card__image"
+                  loading="lazy"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openPhoto(seminarImg, 'Certification Pathways for Market Readiness Seminar')}
+                  onKeyDown={(event) => openPhotoOnKey(event, seminarImg, 'Certification Pathways for Market Readiness Seminar')}
+                />
+              </div>
+              <div className="spotlight-card__content">
+                <span className="spotlight-card__badge">Industry Forum</span>
+                <h3 className="spotlight-card__title">
+                  Certification Pathways for Market Readiness
+                </h3>
+                <p className="spotlight-card__desc">
+                  Participated in specialized professional seminars focused on transforming academic graduation skills into market-ready software engineering standards and tech employability.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </section>
+
+        {/* Graduation */}
+        <section id="graduation" className="section graduation" aria-labelledby="graduation-title">
+          <motion.div className="section__inner" {...motionProps}>
+            <div className="graduation__heading">
+              <p className="section__label">A personal milestone</p>
+              <span className="graduation__year">CLASS OF 2026</span>
+            </div>
+            <div className="graduation__layout">
+            <ThreeDPhotoCarousel photos={graduationPhotos} />
+            <div className="graduation__message">
+              <h2 id="graduation-title" className="section__title">Alhamdulillah,<br /><span>I did it!</span></h2>
+              <p>First and foremost, all praise belongs to Allah (SWT) for making this day possible.</p>
+              <p>To my amazing parents and family, thank you for every prayer, sacrifice, word of encouragement, and moment of support.</p>
+              <p>To my teachers and lecturers, thank you for sharing your knowledge and guiding me throughout this journey.</p>
+              <p>This achievement is not mine alone. It belongs to everyone who believed in me and supported me along the way.</p>
+              <p className="graduation__milestone">A dream achieved. A new journey begins.</p>
+              <p className="graduation__signoff">Alhamdulillah for everything.<span>Khalid Abdulkadir Jimale · Class of 2026</span></p>
+            </div>
+            </div>
+          </motion.div>
+        </section>
+
         {/* Contact Section */}
         <section id="contact" className="section contact">
           <motion.div className="section__inner" {...motionProps}>
             <p className="section__label">Get In Touch</p>
-            <h2 className="section__title">Let&apos;s Build Something Remarkable.</h2>
+            <h2 className="section__title">Have a project in mind?</h2>
             <p className="section__copy">
-              Whether you have a project in mind, a potential collaboration, or just want to connect, feel free to reach out directly.
+              I’m open to software development roles and collaborations. Email me or get in touch on WhatsApp.
             </p>
 
             <div className="contact__grid">
@@ -679,7 +654,7 @@ function App() {
               </div>
             </div>
 
-            <p className="contact__social-label">Connect across social platforms:</p>
+            <p className="contact__social-label">Find me online</p>
             <div className="social-grid">
               {socials.map((social) => (
                 <a
@@ -708,30 +683,12 @@ function App() {
           </motion.div>
         </section>
 
-        <AnimatePresence>
-          {lightbox && (
-            <motion.div
-              className="photo-lightbox"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Expanded photo"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={(event) => { if (event.target === event.currentTarget) setLightbox(null) }}
-            >
-              <button className="photo-lightbox__close" type="button" aria-label="Close expanded photo" onClick={() => setLightbox(null)}>×</button>
-              <motion.img
-                src={lightbox.src}
-                alt={lightbox.alt}
-                className="photo-lightbox__image"
-                initial={{ scale: 0.96, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.96, opacity: 0 }}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {lightbox && (
+          <Modal className="photo-lightbox" label={lightbox.alt} onDismiss={() => setLightbox(null)}>
+            <button className="photo-lightbox__close" type="button" aria-label="Close expanded photo" onClick={() => setLightbox(null)}>×</button>
+            <img src={lightbox.src} alt={lightbox.alt} className="photo-lightbox__image" />
+          </Modal>
+        )}
       </main>
 
       {/* Footer */}

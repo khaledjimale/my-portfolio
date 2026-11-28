@@ -1,10 +1,10 @@
 # Khalid Abdulkadir Jimale — Portfolio
 
-Personal portfolio for **Khalid Abdulkadir Jimale**, Computer Science student & developer based in Mogadishu, Somalia.
+Personal portfolio for **Khalid Abdulkadir Jimale**, a software developer based in Mogadishu, Somalia.
 
 ## Featured work
 
-- **[Smart Property Registration & Recovery system](https://github.com/khaledjimale/smart-property-tracking)** — property registration, ownership transfer, and recovery platform
+- **[Smart Property Registration & Recovery System](https://github.com/khaledjimale/smart-property-tracking)** — property registration, ownership transfer, and recovery platform
 - **Benadir App for Online Learning** — online learning platform
 - **[Wargeyska](https://wargeyska.net/)** — live news/media website
 
@@ -40,11 +40,12 @@ Run `npm run lint` for the project's Oxlint checks.
 
 ## Portfolio sections
 
-- About and technical skills.
-- Professional Growth: Bile Initiative 2026 Software Development training
-  (20 August–3 September 2026), workshop photos, and certificate viewing/download.
-- Graduation: Class of 2026 message and an interactive 3D photo carousel.
-- Featured Work and contact/social links.
+- Selected projects appear directly after the introduction.
+- About covers Khalid’s background and technical skills.
+- Internship and training covers the Ogaal Solutions internship, the Bile Initiative
+  software development training and certificate, and the career readiness seminar.
+- Graduation pairs a Class of 2026 message with a carousel of 13 portraits.
+- Contact includes email, phone, and social links.
 
 The site supports light, dark, and system themes, with the preference saved in
 the browser. Layouts adapt to mobile and desktop screens.
@@ -75,8 +76,11 @@ Graduation images are imported automatically from `src/assets/graduation_images/
 for `.png`, `.jpg`, and `.jpeg` files. Files containing `KHAALID-` appear first,
 followed by the remaining files in filename order. One duplicate is explicitly
 excluded by filename in `graduationPhotos`; its original file is retained.
-The carousel currently displays 13 photos. Update that filter when replacing or
-removing images. Keep image files reasonably sized for faster loading.
+The carousel uses 480-pixel-wide JPEG previews from the `previews/` subfolder.
+When adding a portrait, append `.jpg` to its full filename for the preview
+(for example, `KHAALID-4.jpg.jpeg` pairs with `previews/KHAALID-4.jpg.jpeg.jpg`).
+Selecting a preview opens the full-size original. If a preview is omitted,
+the carousel uses the original for both views.
 
 The certificate is imported from
 `src/assets/certificates/bile-software-development-2026.pdf` and bundled into the
