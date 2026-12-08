@@ -1879,3 +1879,26 @@ dialog.mobile-menu, dialog.photo-lightbox {
   .ogaal-internship__gallery img { aspect-ratio: 1 / 1; border-radius: .5rem; }
   .ogaal-internship__gallery img:first-child { aspect-ratio: 16 / 8; }
 }
+
+/* KJ brand lockup: compact sizing and high-contrast dark-mode wordmark. */
+.nav__logo-img { height: auto; width: clamp(145px, 17vw, 220px); max-width: 100%; }
+.mobile-menu__logo { height: auto; width: min(210px, 100%); }
+.hero__logo-banner-img { height: auto; width: min(48%, 210px); }
+.footer__logo { height: auto; width: min(230px, 100%); }
+[data-theme='dark'] :is(.nav__logo-img, .mobile-menu__logo, .hero__logo-banner-img, .footer__logo) {
+  content: url('./assets/kj-wordmark-dark.png');
+  filter: none;
+}
+
+/* Use the compact monogram on mobile and tablet, in either theme. */
+@media (max-width: 899px) {
+  :is(.nav__logo-img, .mobile-menu__logo, .hero__logo-banner-img, .footer__logo),
+  [data-theme='dark'] :is(.nav__logo-img, .mobile-menu__logo, .hero__logo-banner-img, .footer__logo) {
+    content: url('/kj-favicon.png');
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    filter: none;
+  }
+  .nav__logo-img { width: 40px; height: 40px; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import logo from './assets/khaledjimale_logos.png'
+import logo from './assets/kj-wordmark.png'
 import profileImg from './assets/my-images/khaledjimale.jpg'
 import seminarImg from './assets/my-images/seminar.jpg'
 import bileWorkshopImg from './assets/my-images/Bile_Initiative.jpg'
