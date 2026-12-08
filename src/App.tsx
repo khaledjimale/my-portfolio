@@ -1,3 +1,4 @@
+import GlyphBackground from './components/ui/GlyphBackground'
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import logo from './assets/kj-wordmark.png'
@@ -268,12 +269,7 @@ function App() {
   return (
     <div className="page">
       <a className="skip-link" href="#top">Skip to content</a>
-      {/* Dynamic Background Atmosphere with Noise Texture Dots */}
-      <div className="atmosphere" aria-hidden="true">
-        <div className="atmosphere__glow atmosphere__glow--a" />
-        <div className="atmosphere__glow atmosphere__glow--b" />
-        <div className="atmosphere__glow atmosphere__glow--c" />
-      </div>
+      <GlyphBackground />
 
       {/* Navigation Header */}
       <header className={`nav ${scrolled ? 'nav--scrolled' : ''}`}>
