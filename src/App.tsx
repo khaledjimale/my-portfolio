@@ -1,4 +1,5 @@
 import GlyphBackground from './components/ui/GlyphBackground'
+import VenomButton from './components/ui/VenomButton'
 import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import logo from './assets/kj-wordmark.png'
@@ -185,6 +186,26 @@ function useTheme() {
   }, [theme])
 
   return [theme, setTheme] as const
+}
+
+function SplashLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a className="btn btn--primary splash-button" href={href} aria-label={label}>
+      <svg className="splash-button__splash" aria-hidden="true" viewBox="0 0 342 208" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+        <path d="M54 100 Q40 91 27 98 T2 98 M285 100 Q299 91 313 98 T340 96 M113 57 Q117 42 107 30 T99 13 M231 57 Q226 42 236 30 T245 13 M113 151 Q117 166 107 177 T99 195 M231 151 Q226 166 236 177 T245 195" />
+        <path opacity=".45" d="M62 65 Q55 50 40 48 T24 37 M281 65 Q288 50 303 48 T320 37 M62 146 Q55 161 40 163 T24 175 M281 139 Q288 154 303 156 T320 167 M170 57 Q174 42 170 30 T169 2 M170 151 Q174 166 170 178 T169 206" />
+      </svg>
+      <svg className="splash-button__trace" aria-hidden="true" viewBox="0 0 221 42" preserveAspectRatio="none" fill="none">
+        <path pathLength="100" d="M183 2h20a16 16 0 0 1 16 16v6a16 16 0 0 1-16 16H18A16 16 0 0 1 2 24v-6A16 16 0 0 1 18 2h30" />
+      </svg>
+      <span className="splash-button__label" aria-hidden="true">
+        {Array.from(label, (letter, i) => (
+          <span key={i} style={{ animationDelay: `${i * 22}ms` }}>{letter}</span>
+        ))}
+      </span>
+      <span className="splash-button__arrow" aria-hidden="true">→</span>
+    </a>
+  )
 }
 
 function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
@@ -374,10 +395,7 @@ function App() {
             </h1>
             <p className="hero__lede">{profile.summary}</p>
             <div className="hero__actions">
-              <a className="btn btn--primary" href="#work">
-                Explore Projects
-                <span aria-hidden="true">→</span>
-              </a>
+              <SplashLink href="#work" label="Explore Projects" />
               <a className="btn btn--ghost" href="#contact">
                 Contact Me
               </a>
@@ -671,10 +689,9 @@ function App() {
             </div>
 
             <div className="contact__cta-wrap">
-              <a className="btn btn--primary" href={`mailto:${profile.email}`}>
-                Send an Email
-                <span aria-hidden="true">→</span>
-              </a>
+              <VenomButton href={`mailto:${profile.email}`} className="email-venom" flood={false} zIndex={-1}>
+                Send an Email <span aria-hidden="true">→</span>
+              </VenomButton>
             </div>
           </motion.div>
         </section>

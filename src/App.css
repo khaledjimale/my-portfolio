@@ -1913,3 +1913,69 @@ dialog.mobile-menu, dialog.photo-lightbox {
   pointer-events: none;
   z-index: -1;
 }
+
+/* Shared animated calls to action */
+.contact__cta-wrap .splash-button {
+  width: min(100%, 221px);
+}
+.btn.splash-button {
+  min-height: 48px;
+  position: relative;
+  isolation: isolate;
+  border-radius: 18px;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 16%), 0 6px 18px -6px var(--cyan);
+}
+.contact__cta-wrap { text-align: center; }
+.splash-button__trace, .splash-button__splash {
+  position: absolute;
+  pointer-events: none;
+}
+.splash-button__trace { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+.splash-button__trace path {
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  opacity: .65;
+}
+.splash-button__splash {
+  left: 50%; top: 50%; width: 145%; max-width: 342px; height: auto;
+  transform: translate(-50%, -50%); opacity: 0; color: var(--cyan);
+}
+.splash-button__label { display: inline-flex; white-space: pre; }
+.splash-button__arrow { transition: transform .2s; }
+.splash-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 5px; }
+.splash-button:active { transform: translateY(2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .splash-button:is(:hover, :focus-visible, :active) .splash-button__splash {
+    animation: cta-splash .6s ease-out both;
+  }
+  .splash-button:is(:hover, :focus-visible, :active) .splash-button__trace path {
+    animation: cta-trace .65s ease-out;
+  }
+  .splash-button:is(:hover, :focus-visible, :active) .splash-button__label span {
+    animation: cta-letter .32s ease-in-out;
+  }
+  .splash-button:is(:hover, :focus-visible) .splash-button__arrow { transform: translateX(3px); }
+}
+@keyframes cta-splash {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.72); }
+  30% { opacity: .85; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes cta-trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes cta-letter { 50% { transform: translateY(-.24em); } }
+.contact__cta-wrap .email-venom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 221px);
+  height: 52px;
+  font: 700 1rem var(--font-display);
+  letter-spacing: -.01em;
+  text-decoration: none;
+}
+.email-venom .venom-label { color: white; mix-blend-mode: normal; }
+.contact__cta-wrap .email-venom[data-fallback] { background: linear-gradient(135deg, var(--cyan), var(--blue)); }
+.contact__cta-wrap .email-venom:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+@media (max-width: 480px) { .contact__cta-wrap .email-venom { width: 100%; } }
